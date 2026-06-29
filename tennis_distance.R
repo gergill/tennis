@@ -3,8 +3,11 @@ library(mappeR)
 library(stringr)
 library(RCy3)
 
-tennis = read.csv("atp_matches_2024.csv")
-tennis$match_id = row.names(tennis)
+files = sapply(1:3, function(count) paste0("atp_matches_", 2025 - count, ".csv"))
+tennises = lapply(files, function(filename) read.csv(filename))
+tennis = rbind(tennises)
+
+lapply(1:length(tennises), function(dataset) tennis[(nrow(tennis) + 1):(nrow(tennis) + length(tennises[dataset])), ] = dataset)
 ballable_tennis = subset(tennis, select = -c(tourney_name,
                                              tourney_id,
                                              tourney_level,
@@ -36,8 +39,6 @@ ballable_tennis = subset(tennis, select = -c(tourney_name,
                                              surface))
 
 ballable_tennis = na.omit(ballable_tennis)
-match_ids = ballable_tennis$match_id
-ballable_tennis = subset(ballable_tennis, select = -c(match_id))
 # ballable_tennis$surface = sapply(ballable_tennis$surface, function(surface) switch(surface, "Grass" = 2, "Hard" = 1, "Clay" = 0))
 # ballable_tennis$winner_hand = as.numeric(unlist(sapply(ballable_tennis$winner_hand, function(hand) switch(hand, "R" = 1, "L" = 0)), use.names = FALSE))
 # ballable_tennis$loser_hand = sapply(ballable_tennis$loser_hand, function(hand) switch(hand, "R" = 1, "L" = 0))
